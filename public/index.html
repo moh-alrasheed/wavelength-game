@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Wavelength Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ── SCREEN: Lobby ──────────────────────────────────────────────────── -->
+<div id="screen-lobby" class="screen active">
+  <div class="logo">
+    <div class="logo-dial">◎</div>
+    <h1>Wavelength</h1>
+    <p class="tagline">Read minds. Find the frequency.</p>
+  </div>
+
+  <div class="card" id="lobby-card">
+    <div id="error-box" class="error-box hidden"></div>
+
+    <div id="step-name">
+      <label class="field-label">Your name</label>
+      <input id="input-name" type="text" maxlength="20" placeholder="Enter your name…" autocomplete="off" />
+      <button id="btn-continue" class="btn primary">Continue</button>
+    </div>
+
+    <div id="step-choice" class="hidden">
+      <button id="btn-create" class="btn primary">Create Room</button>
+      <div class="divider">or</div>
+      <label class="field-label">Room code</label>
+      <div class="row-group">
+        <input id="input-code" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" class="code-input" />
+        <button id="btn-join" class="btn secondary">Join</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SCREEN: Waiting Room ───────────────────────────────────────────── -->
+<div id="screen-waiting" class="screen">
+  <div class="waiting-header">
+    <h2>Room <span id="room-code-display" class="code-badge"></span></h2>
+    <p class="hint">Share this code with friends!</p>
+  </div>
+
+  <div class="card">
+    <h3>Players (<span id="player-count">0</span>)</h3>
+    <ul id="player-list" class="player-list"></ul>
+  </div>
+
+  <button id="btn-start" class="btn primary big hidden">Start Game</button>
+  <p id="waiting-msg" class="hint">Waiting for the host to start…</p>
+</div>
+
+<!-- ── SCREEN: Game ───────────────────────────────────────────────────── -->
+<div id="screen-game" class="screen">
+
+  <!-- Top bar -->
+  <div class="game-header">
+    <div class="round-info">Round <span id="g-round">1</span>/<span id="g-max-rounds">8</span></div>
+    <div class="psychic-info">🔮 <span id="g-psychic-name"></span></div>
+  </div>
+
+  <!-- Phase: giving-clue (Psychic sees target, writes clue) -->
+  <div id="phase-giving-clue" class="phase-panel hidden">
+    <div class="spectrum-card">
+      <span class="spectrum-left" id="gc-left"></span>
+      <div class="spectrum-arrow">↔</div>
+      <span class="spectrum-right" id="gc-right"></span>
+    </div>
+
+    <div id="target-zone-psychic">
+      <p class="hint">The target is at <strong><span id="gc-target-pct"></span>%</strong> on the spectrum</p>
+      <div class="spectrum-bar-wrap">
+        <div class="spectrum-bar">
+          <div id="gc-target-marker" class="target-marker"></div>
+        </div>
+        <div class="spectrum-labels-bar">
+          <span id="gc-left-bar"></span><span id="gc-right-bar"></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="clue-input-area">
+      <label class="field-label">Your clue (one word or phrase)</label>
+      <input id="input-clue" type="text" maxlength="60" placeholder="Think carefully…" autocomplete="off" />
+      <button id="btn-submit-clue" class="btn primary">Give Clue</button>
+    </div>
+
+    <div id="waiting-for-clue" class="hidden">
+      <p class="hint big-hint">🔮 Psychic is thinking of a clue…</p>
+    </div>
+  </div>
+
+  <!-- Phase: guessing -->
+  <div id="phase-guessing" class="phase-panel hidden">
+    <div class="spectrum-card">
+      <span class="spectrum-left" id="gs-left"></span>
+      <div class="spectrum-arrow">↔</div>
+      <span class="spectrum-right" id="gs-right"></span>
+    </div>
+
+    <div class="clue-display">
+      <span class="clue-label">Clue:</span>
+      <span id="gs-clue" class="clue-text"></span>
+    </div>
+
+    <div class="spectrum-bar-wrap">
+      <div class="spectrum-bar" id="gs-bar">
+        <div id="gs-dial" class="dial-marker"></div>
+      </div>
+      <div class="spectrum-labels-bar">
+        <span id="gs-left-bar"></span><span id="gs-right-bar"></span>
+      </div>
+    </div>
+
+    <input id="dial-slider" type="range" min="0" max="100" value="50" class="dial-slider" />
+
+    <div id="guess-controls">
+      <p id="guesser-hint" class="hint">Drag the slider to move the dial</p>
+      <button id="btn-lock-guess" class="btn primary big hidden">Lock in Answer</button>
+    </div>
+    <p id="psychic-wait-guess" class="hint hidden">🔮 Sit back and watch your team guess!</p>
+  </div>
+
+  <!-- Phase: revealing -->
+  <div id="phase-revealing" class="phase-panel hidden">
+    <div class="spectrum-card">
+      <span class="spectrum-left" id="rv-left"></span>
+      <div class="spectrum-arrow">↔</div>
+      <span class="spectrum-right" id="rv-right"></span>
+    </div>
+
+    <div class="clue-display">
+      <span class="clue-label">Clue was:</span>
+      <span id="rv-clue" class="clue-text"></span>
+    </div>
+
+    <div class="spectrum-bar-wrap reveal-bar-wrap">
+      <div class="spectrum-bar" id="rv-bar">
+        <div id="rv-scoring-zones">
+          <div class="zone z4"></div>
+          <div class="zone z3l"></div>
+          <div class="zone z3r"></div>
+          <div class="zone z2l"></div>
+          <div class="zone z2r"></div>
+        </div>
+        <div id="rv-target-marker" class="target-marker reveal-target"></div>
+        <div id="rv-dial-marker" class="dial-marker reveal-dial"></div>
+      </div>
+      <div class="spectrum-labels-bar">
+        <span id="rv-left-bar"></span><span id="rv-right-bar"></span>
+      </div>
+    </div>
+
+    <div class="score-reveal">
+      <div id="rv-score-badge" class="score-badge"></div>
+      <p id="rv-score-msg" class="score-msg"></p>
+    </div>
+
+    <button id="btn-next-round" class="btn primary big hidden">Next Round →</button>
+    <p id="waiting-next" class="hint hidden">Waiting for host to continue…</p>
+  </div>
+
+  <!-- Score board (always visible) -->
+  <div class="scoreboard-strip">
+    <div id="scoreboard" class="scoreboard"></div>
+  </div>
+
+</div>
+
+<!-- ── SCREEN: Game Over ──────────────────────────────────────────────── -->
+<div id="screen-gameover" class="screen">
+  <h2>Game Over!</h2>
+  <div id="final-scores" class="card"></div>
+  <button id="btn-play-again" class="btn primary big">Play Again</button>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
