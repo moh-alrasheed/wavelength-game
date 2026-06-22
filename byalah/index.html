@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <meta name="theme-color" content="#F25D3D" />
+  <meta name="description" content="byalah — where the party lives. Gather over tea." />
+  <title>byalah — gather over tea</title>
+
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="apple-touch-icon" href="assets/logo.svg" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Tailwind (the original webapp had tailwind_enabled) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Same libraries the Odoo webapp used, resolved as ES modules -->
+  <script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@19.0.0",
+      "react/jsx-runtime": "https://esm.sh/react@19.0.0/jsx-runtime",
+      "react/jsx-dev-runtime": "https://esm.sh/react@19.0.0/jsx-dev-runtime",
+      "react-dom": "https://esm.sh/react-dom@19.0.0?external=react",
+      "react-dom/client": "https://esm.sh/react-dom@19.0.0/client?external=react",
+      "motion/react": "https://esm.sh/motion@12.3.0/react?external=react,react-dom",
+      "@lottiefiles/dotlottie-react": "https://esm.sh/@lottiefiles/dotlottie-react@0.16.0?external=react,react-dom"
+    }
+  }
+  </script>
+
+  <style>
+    html, body { margin: 0; padding: 0; background: #FFFBF7; min-height: 100%; }
+    #root { min-height: 100vh; }
+    /* simple boot splash shown until React mounts */
+    #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+            background: #FFFBF7; z-index: 9999; transition: opacity .4s ease; }
+    #boot.gone { opacity: 0; pointer-events: none; }
+    #boot img { width: 120px; height: auto; animation: bootpulse 1.6s ease-in-out infinite; }
+    @keyframes bootpulse { 0%,100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.06); opacity: 1; } }
+  </style>
+</head>
+<body class="rtl">
+  <div id="boot"><img src="assets/logo.svg" alt="byalah" /></div>
+  <div id="root"></div>
+
+  <script type="module">
+    import "./dist/app.js";
+    // hide the boot splash once the app has painted
+    requestAnimationFrame(() => setTimeout(() => {
+      const b = document.getElementById("boot");
+      if (b) { b.classList.add("gone"); setTimeout(() => b.remove(), 500); }
+    }, 300));
+  </script>
+</body>
+</html>

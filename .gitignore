@@ -1,2 +1,5 @@
 node_modules/
 .env
+
+# byalah conversion scratch workspace (raw Odoo exports, smoke tests)
+.byalah-src/
